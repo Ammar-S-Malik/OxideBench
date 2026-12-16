@@ -164,7 +164,7 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 - memory limit equal to swap limit, a CPU cap and a process-count limit
 - a non-root user, all capabilities dropped and `no-new-privileges`
 - separate timeouts for build, tests and Miri
-- output written to files, not captured stdout (Inspect truncates exec output at 10 MB)
+- output written to files, not captured stdout (large outputs would otherwise be truncated)
 - API keys kept only in the harness, never inside the container
 
 **Optional extra isolation:** the gVisor runtime (`--runtime=runsc`). Its slowdown on cargo builds is unmeasured, so Milestone 2 measures it before we decide.
@@ -176,7 +176,7 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 ```
 /                       README (what it is, results link, how to run), LICENSE-MIT, LICENSE-APACHE, CONTRIBUTING
 /grader/                Rust crate: `oxb-grade` CLI (runs the 5 steps in a container, emits JSON)
-/harness/               Python: Inspect AI tasks, model settings, Track B loop, cost tracking
+/harness/               Rust crate: `oxb` CLI (sends tasks to models, extracts answers, calls oxb-grade, totals results)
 /tasks/                 public tasks (format above); private tasks live in a separate private repo
 /image/                 Dockerfile: pinned toolchains, vendored crates, clippy lint list
 /results/<bench-ver>/   one JSONL file per model row with every run, plus a summary JSON
@@ -194,11 +194,13 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 
 ## 6. Harness
 
-- **Inspect AI** (UK AI Security Institute, open source) is the base. It already handles many model providers, one sandbox per sample, timeouts and logging. We add:
-  - a Rust scorer that calls `oxb-grade`
-  - the Track B loop (send diagnostics back, up to 3 rounds)
-  - per-row effort settings
-  - cost accounting from each response's token usage
+- **`oxb`, our own small Rust CLI, is the harness** (changed from Inspect AI on 2026-12-16). Every provider in the $0 lineup (Groq, NVIDIA NIM, OpenRouter, Gemini) speaks the OpenAI-style chat API, and Ollama has its own simple API, so one client covers them. Inspect's main extras (sandboxes, scoring) are already done by `oxb-grade`, and a Rust tool installed with `cargo install` suits a Rust audience better than a Python stack. It handles:
+  - one fixed system prompt, task template and answer format (`File: <path>` plus the whole file), versioned as `PROMPT_VERSION`
+  - lenient but recorded answer extraction (how each answer was read is saved with its result)
+  - rate limits and retries per provider, resuming after interruptions without paying for an answer twice
+  - token and cost accounting from each response
+  - built-in `reference` and `starter` self-tests that must score 100% and 0% (run in CI)
+  - still to add: the Track B loop (send diagnostics back, up to 3 rounds) and batch APIs
 - **Model access:**
   - Closed models: each vendor's own API.
   - Open-weight models: OpenRouter or Together, recording the hosting provider and quantization for each row.
@@ -295,7 +297,7 @@ Times assume one person part-time (~10 h/week) with Rust experience. Writing tas
 |---|---|---|---|
 | 0 | **Name + setup** | Name chosen; Rust, Docker Desktop and Ollama installed; repo renamed; licence files added | 1 week |
 | 1 | **Grader + image** | `oxb-grade` runs all 5 steps offline in the locked-down container, locally and in GitHub Actions. 10 hand-written seed tasks pass their own reference solutions. gVisor overhead measured. | 2–3 weeks |
-| 2 | **Harness, Track A** | Inspect integration scores one Groq model, one NIM model and one local model on the seed tasks end to end, with JSON results | 2 weeks |
+| 2 | **Harness, Track A** | `oxb run` scores one Groq model, one NIM model and one local model on the seed tasks end to end, with JSON results | 2 weeks |
 | 3 | **Pilot ($0)** | 40 tasks (5 per category) × the free lineup × 1 run. Request counts and daily limits measured. Category weights and difficulty checked: is the top score in 30–60%? | 2 weeks |
 | 4 | **Task set v1.0** | 240 reviewed tasks (200 public, 40 private), all passing the quality gates. Opened to community task PRs once the task-writing guide and CI checks exist. | 8–12 weeks (the bulk of the work) |
 | 5 | **Track B + stats** | Fix loop, bootstrap intervals, rank bands, contamination gap | 2 weeks (alongside M4) |
@@ -308,8 +310,9 @@ Rough total: **5–7 months** part-time. Track B, the stats and the submissions 
 
 ### Progress (updated 2026-12-16)
 
-- **Milestone 0: done.** Named OxideBench; repo renamed to `Ammar-S-Malik/OxideBench`; MIT/Apache-2.0 licences for code and CC BY 4.0 for tasks; Rust 1.100.1, nightly-2026-12-01 with Miri, cargo-nextest 0.9.154 and Docker Desktop installed. Still to install before Milestone 2: Ollama and Python (for Inspect AI).
+- **Milestone 0: done.** Named OxideBench; repo renamed to `Ammar-S-Malik/OxideBench`; MIT/Apache-2.0 licences for code and CC BY 4.0 for tasks; Rust 1.100.1, nightly-2026-12-01 with Miri, cargo-nextest 0.9.154 and Docker Desktop installed. Ollama is still to install for the local track.
 - **Milestone 1: mostly done.** `oxb-grade` (in `grader/`) runs all 5 steps, detects tampering, and has `grade` and `check` commands. 10 seed tasks across 7 categories pass the quality gates. Sandbox image in `image/Dockerfile`; CI in `.github/workflows/ci.yml`. Still to do: measure gVisor overhead (needs Linux; Docker Desktop on Windows has no gVisor), add `cargo mutants` to the quality gates, and write the 8th category (API and edition drift).
+- **Milestone 2: harness built, model runs pending.** `oxb` (in `harness/`) runs Track A end to end: prompt, answer, extraction, grading in the sandbox, totals with a 95% interval. The reference self-test scores 10/10 and the starter 0/10 in Docker; both run in CI. 14 unit tests cover answer extraction, retries and both API styles. Still to do: score one Groq model, one NIM model and one local Ollama model (needs API keys and Ollama).
 
 ---
 

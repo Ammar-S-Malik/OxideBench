@@ -25,6 +25,22 @@ jobs:
       - run: cargo test --locked
         working-directory: grader
 
+  harness:
+    name: Harness tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+        working-directory: harness
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: harness
+      - run: cargo test --locked
+        working-directory: harness
+
   tasks:
     name: Task quality gates
     runs-on: ubuntu-latest
@@ -38,3 +54,12 @@ jobs:
       - run: cargo build --release --locked --manifest-path grader/Cargo.toml
       - name: Check every task in the sandbox
         run: grader/target/release/oxb-grade check tasks
+      - run: cargo build --release --locked --manifest-path harness/Cargo.toml
+      - name: Pipeline self-test (reference answers must score 100%)
+        run: |
+          harness/target/release/oxb run --model reference --out runs/selftest-reference
+          test "$(jq .passed runs/selftest-reference/summary.json)" = "$(jq .samples runs/selftest-reference/summary.json)"
+      - name: Pipeline self-test (starter code must score 0%)
+        run: |
+          harness/target/release/oxb run --model starter --out runs/selftest-starter
+          test "$(jq .passed runs/selftest-starter/summary.json)" = 0

@@ -2,9 +2,9 @@
 
 **An open leaderboard of how well AI models write Rust.**
 
-> Work in progress. There are no results yet. The grader and the first 10
-> seed tasks exist; the model harness and the results site come next. See
-> [PLAN.md](PLAN.md) for the full plan.
+> Work in progress. There are no published results yet. The grader, the model
+> harness and the first 10 seed tasks exist; more tasks and the results site
+> come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
 lifetimes, traits, `async` and `unsafe` are where models actually fail.
@@ -39,6 +39,37 @@ The result includes pass/fail, rustc error codes, tests passed, Miri outcome,
 Clippy warnings by lint, lines of code, `unsafe` use, and any tampering found
 (editing tests, calling `process::exit`, sniffing for the test harness, adding
 unapproved crates or build scripts).
+
+## Run a model
+
+`oxb` sends each task to a model, reads the files out of its answer, and hands
+them to `oxb-grade`. The model's code only ever runs inside the grader's
+container; your API key stays in `oxb`.
+
+```sh
+cargo build --release --manifest-path harness/Cargo.toml
+
+# Self-tests: the reference answers should score 100%, the starter code 0%
+harness/target/release/oxb run --model reference
+harness/target/release/oxb run --model starter
+
+# A hosted model (free tiers work; the key is read from the environment)
+export GROQ_API_KEY=...
+harness/target/release/oxb run --model groq/<model-id>
+
+# A model on your own machine via Ollama
+harness/target/release/oxb run --model ollama/qwen2.5-coder:7b
+
+# Supported providers and the key variable each reads
+harness/target/release/oxb providers
+```
+
+Every model gets the same system prompt, task template and answer format
+(`File: <path>` followed by the whole file). Results go to `runs/<model>/`:
+the exact prompt, the raw answer, the files extracted from it, the graded
+crate and one `result.json` per task, plus `summary.json` with the pass rate
+and a 95% interval. Re-running the same command resumes where it stopped, and
+a saved answer is never paid for twice.
 
 ## Tasks
 
