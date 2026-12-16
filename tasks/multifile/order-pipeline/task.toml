@@ -1,0 +1,7 @@
+id = "order-pipeline"
+category = "multifile"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-8a462c7960c94282954b5bfc1b6e9836"
+ai_assisted = true

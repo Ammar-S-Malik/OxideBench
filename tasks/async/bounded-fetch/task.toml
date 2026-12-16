@@ -1,0 +1,8 @@
+id = "bounded-fetch"
+category = "async"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+allowed_crates = ["tokio"]
+canary = "OXIDEBENCH-CANARY-9838fee881514ffa9109a758405fb209"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "zero-copy-tokenizer"
+category = "ownership"
+date = "2026-12-16"
+source = "original"
+difficulty = "easy"
+canary = "OXIDEBENCH-CANARY-b20922bd40ec4b5d8911f996bd313414"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "join-futures"
+category = "async"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-3cfcc044b8fb4cbfa8a74b05d1aaa36b"
+ai_assisted = true

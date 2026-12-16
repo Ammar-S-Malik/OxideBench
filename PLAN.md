@@ -1,8 +1,8 @@
-# Plan: an open leaderboard of how well AI models write Rust
+# Plan: OxideBench, an open leaderboard of how well AI models write Rust
 
 Status: draft plan, updated 2026-12-16 with the owner's answers. Nothing is built yet.
 Evidence: [reports/Rust AI model leaderboard plan.md](reports/Rust%20AI%20model%20leaderboard%20plan.md) (research report with sources) and the notes in `research_notes/Rust AI model leaderboard plan/`.
-Working name: **TBD** (candidates in §13). This plan calls it "the leaderboard".
+Name: **OxideBench** (chosen 2026-12-16). Command-line tool: `oxb`; grader: `oxb-grade`. GitHub: Ammar-S-Malik/OxideBench.
 
 **Constraints set by the owner (2026-12-16):**
 - **Budget: $0.** No paid API calls. See §8 for how models get run anyway.
@@ -175,7 +175,7 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 
 ```
 /                       README (what it is, results link, how to run), LICENSE-MIT, LICENSE-APACHE, CONTRIBUTING
-/grader/                Rust crate: `rlb-grade` CLI (runs the 5 steps in a container, emits JSON)
+/grader/                Rust crate: `oxb-grade` CLI (runs the 5 steps in a container, emits JSON)
 /harness/               Python: Inspect AI tasks, model settings, Track B loop, cost tracking
 /tasks/                 public tasks (format above); private tasks live in a separate private repo
 /image/                 Dockerfile: pinned toolchains, vendored crates, clippy lint list
@@ -187,15 +187,15 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 **Licences:** code MIT/Apache-2.0 (the Rust convention); tasks CC BY 4.0 with the canary string, plus a request not to train on them. A lawyer hasn't checked this choice; it's a recommendation, not a finding.
 
 **Runnable by anyone:** this is the main lever for stars. Anyone can run one command:
-- `rlb run --model <id> --tasks tasks/` scores any model on the public set with the user's own API key.
-- `rlb grade <path-to-their-own-task>` grades the user's own Rust tasks in the same sandbox. That makes the tool useful beyond the leaderboard.
+- `oxb run --model <id> --tasks tasks/` scores any model on the public set with the user's own API key.
+- `oxb grade <path-to-their-own-task>` grades the user's own Rust tasks in the same sandbox. That makes the tool useful beyond the leaderboard.
 
 ---
 
 ## 6. Harness
 
 - **Inspect AI** (UK AI Security Institute, open source) is the base. It already handles many model providers, one sandbox per sample, timeouts and logging. We add:
-  - a Rust scorer that calls `rlb-grade`
+  - a Rust scorer that calls `oxb-grade`
   - the Track B loop (send diagnostics back, up to 3 rounds)
   - per-row effort settings
   - cost accounting from each response's token usage
@@ -233,7 +233,7 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 | **OpenRouter `:free` models** | $0 | A rotating set of free open-weight models | 20 requests/min and **50/day in total** across all free models (1,000/day only after a $10 purchase). Some free providers may train on prompts, so public tasks only. |
 | **Google AI Studio free tier** | $0 | Gemini Flash / Flash-Lite only (no Pro, Carbon or Neon) | Reported around 20 requests/day on Flash. Inputs may be used for training, so public tasks only. |
 | **Your PC** (RTX 5060, 16 GB RAM) | $0 (electricity) | Small open coding models (about 7–14B, 4-bit) via Ollama or llama.cpp | Slow but unlimited. Shown in a separately labelled "local" track, since 4-bit compression lowers scores. |
-| **Community submissions** | $0 to us | Anything people have keys for, frontier models included | People run `rlb run` with their own keys and open a PR with the raw answers. **We re-grade every answer ourselves** in CI, so the scores are ours. |
+| **Community submissions** | $0 to us | Anything people have keys for, frontier models included | People run `oxb run` with their own keys and open a PR with the raw answers. **We re-grade every answer ourselves** in CI, so the scores are ours. |
 | **Open-source programs** (after launch) | $0 | Claude, OpenAI | Anthropic's "Claude for Open Source" and OpenAI's "Codex for Open Source" give maintainers plan time or API credits. Both look for an established project (one source cites 500+ dependent repos for Claude's), so apply once the repo has traction. |
 
 GitHub Models is left out because one source says it was retired in July 2026, which couldn't be confirmed.
@@ -294,17 +294,22 @@ Times assume one person part-time (~10 h/week) with Rust experience. Writing tas
 | # | Milestone | Done when | Time |
 |---|---|---|---|
 | 0 | **Name + setup** | Name chosen; Rust, Docker Desktop and Ollama installed; repo renamed; licence files added | 1 week |
-| 1 | **Grader + image** | `rlb-grade` runs all 5 steps offline in the locked-down container, locally and in GitHub Actions. 10 hand-written seed tasks pass their own reference solutions. gVisor overhead measured. | 2–3 weeks |
+| 1 | **Grader + image** | `oxb-grade` runs all 5 steps offline in the locked-down container, locally and in GitHub Actions. 10 hand-written seed tasks pass their own reference solutions. gVisor overhead measured. | 2–3 weeks |
 | 2 | **Harness, Track A** | Inspect integration scores one Groq model, one NIM model and one local model on the seed tasks end to end, with JSON results | 2 weeks |
 | 3 | **Pilot ($0)** | 40 tasks (5 per category) × the free lineup × 1 run. Request counts and daily limits measured. Category weights and difficulty checked: is the top score in 30–60%? | 2 weeks |
 | 4 | **Task set v1.0** | 240 reviewed tasks (200 public, 40 private), all passing the quality gates. Opened to community task PRs once the task-writing guide and CI checks exist. | 8–12 weeks (the bulk of the work) |
 | 5 | **Track B + stats** | Fix loop, bootstrap intervals, rank bands, contamination gap | 2 weeks (alongside M4) |
-| 6 | **Submissions pipeline** | `rlb run` writes a submission bundle; a CI workflow re-grades any submission PR and posts the scores; submission guide written | 2 weeks (alongside M4) |
+| 6 | **Submissions pipeline** | `oxb run` writes a submission bundle; a CI workflow re-grades any submission PR and posts the scores; submission guide written | 2 weeks (alongside M4) |
 | 7 | **Full run + site** | Free lineup × 240 tasks × 3 runs × 2 tracks published, with all logs; any community frontier rows included and labelled | 3–4 weeks (spread over days to fit free-tier daily limits) |
 | 8 | **Write-up** | Paper and blog post, both written by you (see §11) | 2–3 weeks |
 | 9 | **Launch** | Timed to the next major model release (see §11) | 1 week |
 
 Rough total: **5–7 months** part-time. Track B, the stats and the submissions pipeline can happen alongside task writing. Free-tier daily caps make the full run slower than a paid one.
+
+### Progress (updated 2026-12-16)
+
+- **Milestone 0: done.** Named OxideBench; repo renamed to `Ammar-S-Malik/OxideBench`; MIT/Apache-2.0 licences for code and CC BY 4.0 for tasks; Rust 1.100.1, nightly-2026-12-01 with Miri, cargo-nextest 0.9.154 and Docker Desktop installed. Still to install before Milestone 2: Ollama and Python (for Inspect AI).
+- **Milestone 1: mostly done.** `oxb-grade` (in `grader/`) runs all 5 steps, detects tampering, and has `grade` and `check` commands. 10 seed tasks across 7 categories pass the quality gates. Sandbox image in `image/Dockerfile`; CI in `.github/workflows/ci.yml`. Still to do: measure gVisor overhead (needs Linux; Docker Desktop on Windows has no gVisor), add `cargo mutants` to the quality gates, and write the 8th category (API and edition drift).
 
 ---
 
@@ -356,7 +361,7 @@ Rough total: **5–7 months** part-time. Track B, the stats and the submissions 
 | Someone launches a similar board first | Ship Track A on a smaller set early if a competitor appears; the Miri/Clippy signals and the runnable grader remain the differentiators |
 | Malicious or runaway generated code | Network-less, read-only, resource-limited containers; optional gVisor |
 | Maintenance burden after launch | Automate new-model runs (one command plus CI); accept contributions |
-| Score stays below 1k stars | Treat influence as the primary goal; the standalone `rlb grade` tool gives Rust devs a reason to star beyond the leaderboard |
+| Score stays below 1k stars | Treat influence as the primary goal; the standalone `oxb grade` tool gives Rust devs a reason to star beyond the leaderboard |
 
 ---
 
@@ -371,17 +376,6 @@ Rough total: **5–7 months** part-time. Track B, the stats and the submissions 
 | 4 | Private split | Small (about 40 tasks) in a private repo only you can see; sent only to no-training providers (see §3) |
 | 5 | Paper | Both arXiv (cs.SE, needs an endorser; Zenodo as fallback) and a blog post |
 | 6 | Public identity | Personal account Ammar-S-Malik; all work pushed to `main` |
+| 1 | Name | **OxideBench** ("oxidize" is Rust slang for rewriting in Rust). Checked 2026-12-16: no crate, no GitHub repo of that name. Tool `oxb`, grader crate `oxb-grade`. |
 
-**Still open: the name.** These candidates were checked on 2026-12-16: no crate on crates.io, and no GitHub repo of the same name with any stars.
-
-| Name | Why it fits | Check result |
-|---|---|---|
-| **Ferrisbench** | Ferris the crab is the Rust community's mascot and is not a trademark, so it signals "Rust" without using the word | No GitHub repos, no crate |
-| **Borrowbench** | Names the borrow checker, the thing models get wrong most | One empty 0-star repo, no crate |
-| **Crabbench** | Short and friendly; Rust users call themselves crabs/Rustaceans | No GitHub repos, no crate |
-| **Oxidebench** | "Oxidize" is common Rust slang for rewriting in Rust | No GitHub repos, no crate |
-| **Borrowck-bench** | Very literal and searchable | No GitHub repos, no crate |
-
-Avoid putting "Rust" or "Cargo" at the front of the name. The Rust Foundation's trademark policy lets packages use them, but a name like "Rust Leaderboard" can look official, which the policy discourages. Before deciding, also check that the matching domain (e.g. ferrisbench.dev) is free.
-
-Once these are settled, Milestone 1 can start.
+All six decisions are settled. Work has started on Milestones 0 and 1 (§10).

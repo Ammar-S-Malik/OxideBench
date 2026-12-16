@@ -1,0 +1,24 @@
+# Pedantic Clippy lints OxideBench adds on top of Clippy's default groups.
+# One lint per line. Changing this list changes the benchmark version.
+# Chosen to reward idiomatic code without punishing reasonable style choices;
+# Clippy's docs advise against enabling whole pedantic/restriction/nursery groups.
+clippy::needless_pass_by_value
+clippy::semicolon_if_nothing_returned
+clippy::explicit_iter_loop
+clippy::explicit_into_iter_loop
+clippy::manual_let_else
+clippy::redundant_closure_for_method_calls
+clippy::implicit_clone
+clippy::inefficient_to_string
+clippy::map_unwrap_or
+clippy::needless_continue
+clippy::unnecessary_wraps
+clippy::unused_self
+clippy::trivially_copy_pass_by_ref
+clippy::match_same_arms
+clippy::single_match_else
+clippy::if_not_else
+clippy::cloned_instead_of_copied
+clippy::flat_map_option
+clippy::manual_string_new
+clippy::ref_option

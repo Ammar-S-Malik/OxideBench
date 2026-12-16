@@ -1,0 +1,9 @@
+id = "ring-buffer"
+category = "unsafe"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-b18572eaa5844ffc913675f13ba9b1e3"
+ai_assisted = true

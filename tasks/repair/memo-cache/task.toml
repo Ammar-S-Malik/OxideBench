@@ -1,0 +1,7 @@
+id = "memo-cache"
+category = "repair"
+date = "2026-12-16"
+source = "original"
+difficulty = "easy"
+canary = "OXIDEBENCH-CANARY-3aa083f635c6440880eb3970d116d07e"
+ai_assisted = true

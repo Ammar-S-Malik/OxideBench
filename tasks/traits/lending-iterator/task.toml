@@ -1,0 +1,7 @@
+id = "lending-iterator"
+category = "traits"
+date = "2026-12-16"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-aa825b7b9413467b94950059bb4522c6"
+ai_assisted = true

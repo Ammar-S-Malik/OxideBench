@@ -1,0 +1,79 @@
+# OxideBench
+
+**An open leaderboard of how well AI models write Rust.**
+
+> Work in progress. There are no results yet. The grader and the first 10
+> seed tasks exist; the model harness and the results site come next. See
+> [PLAN.md](PLAN.md) for the full plan.
+
+Most coding benchmarks are Python. Rust is different: the borrow checker,
+lifetimes, traits, `async` and `unsafe` are where models actually fail.
+OxideBench grades model-written Rust only with Rust's own tools:
+
+1. **Build** with `cargo build --frozen` (offline, exact lockfile)
+2. **Hidden tests** with `cargo nextest`
+3. **Miri** on tasks that use `unsafe`, to catch undefined behaviour
+4. **Clippy**, default lints plus a published list of pedantic ones
+5. **rustfmt**
+
+No LLM judges. Every score can be reproduced with one command.
+
+## Grade a solution
+
+The grader, `oxb-grade`, runs each solution in a locked-down container: no
+network, read-only filesystem, memory/CPU/process limits, no capabilities, and
+the hidden tests mounted read-only.
+
+```sh
+# Build the grader and the grading image
+cargo build --release --manifest-path grader/Cargo.toml
+docker build -f image/Dockerfile -t oxidebench/grader:dev .
+
+# Grade a solution crate against a task; prints JSON
+grader/target/release/oxb-grade grade \
+  --task tasks/ownership/bank-transfers \
+  --solution path/to/solution-crate
+```
+
+The result includes pass/fail, rustc error codes, tests passed, Miri outcome,
+Clippy warnings by lint, lines of code, `unsafe` use, and any tampering found
+(editing tests, calling `process::exit`, sniffing for the test harness, adding
+unapproved crates or build scripts).
+
+## Tasks
+
+Each task is a folder under `tasks/<category>/<id>/`:
+
+```
+task.toml     metadata: category, date, difficulty, Miri, allowed crates, canary
+prompt.md     what the model is asked to do
+starter/      the crate the model starts from
+tests/        hidden tests, added only at grading time
+reference/    a known-good solution
+```
+
+`oxb-grade check tasks/` verifies every task: well-formed, the reference passes
+every step with no warnings, and the starter does not pass.
+
+| Category | Seed tasks |
+|---|---|
+| Ownership and lifetimes | `zero-copy-tokenizer`, `bank-transfers` |
+| Traits, generics, GATs | `monoid-fold`, `lending-iterator` |
+| Async | `join-futures` (std only), `bounded-fetch` (tokio) |
+| Unsafe + Miri | `ring-buffer` |
+| Macros | `flags-macro` |
+| Compile-error repair | `memo-cache` |
+| Multi-file bug fix | `order-pipeline` |
+
+Tasks are original. Each carries a canary string so its appearance in training
+data can be detected. **Please don't train models on this repository's tasks.**
+
+## Contributing
+
+New tasks are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Code: MIT or Apache-2.0, at your option ([LICENSE-MIT](LICENSE-MIT),
+[LICENSE-APACHE](LICENSE-APACHE)). Tasks: CC BY 4.0
+([tasks/LICENSE](tasks/LICENSE)).

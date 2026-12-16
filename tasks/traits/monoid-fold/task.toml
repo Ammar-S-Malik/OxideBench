@@ -1,0 +1,7 @@
+id = "monoid-fold"
+category = "traits"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-20d540ec58d94f5bb3087e0e4e8dec8b"
+ai_assisted = true

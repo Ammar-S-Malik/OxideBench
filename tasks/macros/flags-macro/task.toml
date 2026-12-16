@@ -1,0 +1,7 @@
+id = "flags-macro"
+category = "macros"
+date = "2026-12-16"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-fdd720cb71ad4730a5af996d8bfda3d7"
+ai_assisted = true
