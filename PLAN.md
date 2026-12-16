@@ -1,8 +1,14 @@
 # Plan: an open leaderboard of how well AI models write Rust
 
-Status: draft plan, 2026-12-16. Nothing is built yet.
+Status: draft plan, updated 2026-12-16 with the owner's answers. Nothing is built yet.
 Evidence: [reports/Rust AI model leaderboard plan.md](reports/Rust%20AI%20model%20leaderboard%20plan.md) (research report with sources) and the notes in `research_notes/Rust AI model leaderboard plan/`.
-Working name: **TBD** (see Decision 1). This plan calls it "the leaderboard".
+Working name: **TBD** (candidates in §13). This plan calls it "the leaderboard".
+
+**Constraints set by the owner (2026-12-16):**
+- **Budget: $0.** No paid API calls. See §8 for how models get run anyway.
+- **People:** one maintainer (Ammar-S-Malik), open to community contributions from day one.
+- **Write-ups:** both an arXiv paper and a blog post.
+- **Account:** everything is published under the personal GitHub account Ammar-S-Malik, and all work goes straight to `main`.
 
 ---
 
@@ -13,7 +19,7 @@ Working name: **TBD** (see Decision 1). This plan calls it "the leaderboard".
 **Success measures, in order of importance:**
 
 1. **Trust:** results are reproducible from the repo, and nobody finds a broken task or unfair setting we didn't already disclose.
-2. **Speed:** a new frontier model is scored and posted within 72 hours of its public release.
+2. **Speed:** a new model that we can run for free (or that someone submits) is scored and posted within 72 hours of its public release.
 3. **Reach:** results get cited by others (Simon Willison, model vendors, r/rust threads, aggregators).
 4. **Stars:** 1,000+ GitHub stars. Comparable benchmark repos mostly sit at 200–2,000 stars, so this is a stretch goal. The repos above 1,000 all ship a runnable harness plus a write-up.
 
@@ -64,7 +70,15 @@ An agent track, where the model gets a shell and acts like a coding agent, is **
 
 ### Size and split
 
-- **Launch target: 240 tasks.** 180 public plus 60 private (25%) that only the maintainers run.
+**What the "private split" is:** a set of tasks kept out of the public repo, so no AI company can train on them, and run only by the maintainer. If a model scores much higher on the public tasks than on the private ones, it has probably memorised the public ones. That gap is the warning sign.
+
+**With $0 and one maintainer, the private split is small and has rules:**
+- It lives in a separate **private** GitHub repo that only Ammar-S-Malik can see.
+- It is sent only to providers whose terms say they don't keep or train on inputs, and only on runs the maintainer does. **Never** on free tiers that may train on what we send (e.g. Google's free Gemini tier, Mistral's Experiment tier, some OpenRouter free providers).
+- Community-submitted runs only ever see public tasks.
+- Main defence against memorisation: date-stamped tasks plus a "post-cutoff only" filter, since that costs nothing. The private split is a second check.
+
+- **Launch target: 240 tasks.** 200 public plus 40 private (about 15%).
 - **Precision:** 240 tasks give about ±6.3 points of uncertainty per run at a 50% pass rate. Paired comparisons and 3 runs make the uncertainty smaller than that.
 - **Growth:** about 400 tasks by v1.2.
 - **Difficulty target:** the best model scores **30–60%** at launch. Refresh the set once the top score passes 80%; Aider did the same for this reason.
@@ -110,7 +124,7 @@ tasks/<category>/<task-id>/
 1. The reference solution passes every grader step.
 2. The starter crate fails the hidden tests, so the task isn't trivially solved.
 3. Mutation testing with `cargo mutants` on the reference shows the tests catch inserted bugs. Surviving mutants need a reviewer's sign-off.
-4. A second person reviews it, and must re-review any task no model solves after the pilot. In the SWE-bench Verified audit, 59.4% of the hard tasks checked turned out flawed.
+4. A second person reviews it. With one maintainer: you review every community task, and community reviewers are asked to review yours (a "needs review" label on the PR). Any task no model solves after the pilot gets a second look before release. In the SWE-bench Verified audit, 59.4% of the hard tasks checked turned out flawed.
 5. Tests are read-only to the model. The grader flags tampering: edits under `tests/`, `#[cfg(test)]` tricks, `std::process::exit`, or `unsafe` on tasks that didn't ask for it.
 
 ---
@@ -206,42 +220,58 @@ Compiling Rust runs code: `build.rs` scripts and proc macros. The August 2026 `p
 
 ---
 
-## 8. Models and budget
+## 8. Models and budget: running at $0
 
-### Launch lineup (19 rows, all at high effort)
+**The key fact:** grading costs nothing. Rust's tools run free on your PC or on GitHub Actions, which is free and unlimited for public repos on standard runners. Only *asking the models* costs money. So the plan splits the work: we get model answers from free sources and from the community, and we always grade them ourselves.
 
-The model IDs and prices below came from pricing pages and resellers collected on 2026-12-16. The Anthropic rows are confirmed from Anthropic's official reference; every other ID gets re-checked at the pilot.
+### Where model answers come from
 
-| Group | Models |
-|---|---|
-| Anthropic | Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 |
-| OpenAI | gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna, gpt-5.3-codex |
-| Google | gemini-4-carbon, gemini-4-neon, gemini-3.8-flash |
-| xAI | grok-4.7 |
-| Open-weight | deepseek-v4-pro, deepseek-flash, Kimi K3.1 Pro, GLM-5.3, Qwen4 Max, MiniMax M3.1 Flash |
+| Source | Cost | Which models | Limits (third-party reports, Dec 2026; check each official page first) |
+|---|---|---|---|
+| **Groq free tier** | $0 | Open-weight models it hosts | About 30 requests/min and 1,000/day per model. Reported to keep no inference data; confirm in its terms before sending private tasks. |
+| **NVIDIA NIM (free developer program)** | $0 | Many open-weight models | Reported around 40 requests/min; daily cap unclear. Terms say "for prototyping", so check that a public benchmark is allowed. |
+| **OpenRouter `:free` models** | $0 | A rotating set of free open-weight models | 20 requests/min and **50/day in total** across all free models (1,000/day only after a $10 purchase). Some free providers may train on prompts, so public tasks only. |
+| **Google AI Studio free tier** | $0 | Gemini Flash / Flash-Lite only (no Pro, Carbon or Neon) | Reported around 20 requests/day on Flash. Inputs may be used for training, so public tasks only. |
+| **Your PC** (RTX 5060, 16 GB RAM) | $0 (electricity) | Small open coding models (about 7–14B, 4-bit) via Ollama or llama.cpp | Slow but unlimited. Shown in a separately labelled "local" track, since 4-bit compression lowers scores. |
+| **Community submissions** | $0 to us | Anything people have keys for, frontier models included | People run `rlb run` with their own keys and open a PR with the raw answers. **We re-grade every answer ourselves** in CI, so the scores are ours. |
+| **Open-source programs** (after launch) | $0 | Claude, OpenAI | Anthropic's "Claude for Open Source" and OpenAI's "Codex for Open Source" give maintainers plan time or API credits. Both look for an established project (one source cites 500+ dependent repos for Claude's), so apply once the repo has traction. |
 
-### Cost
+GitHub Models is left out because one source says it was retired in July 2026, which couldn't be confirmed.
 
-Estimate: about 15k input and 16k output tokens per task-run at high effort with up to 3 fix rounds, scaled up from Aider's per-task numbers.
+### How many requests a full run needs
 
-| Option | Estimated cost |
-|---|---|
-| All 19 rows, 240 tasks × 3 runs, list price | ~$2,830 |
-| Same, batch/off-peak where offered | ~$1,680 |
-| Without the two $8/$40 flagships, batched | ~$1,140 |
-| Track A only (one shot, much less output) | roughly a third of the above |
-| One new model per month, fast lane (240 × 3, standard API, mid-price model) | $60–280 per model |
+- 240 tasks × 3 runs = 720 answers per model in Track A.
+- Track B adds up to 3 fix rounds, so up to about 2,900 requests per model in the worst case. Most tasks stop early.
+- **What that means in practice:**
+  - Groq, at 1,000 requests a day, can finish a model in a few days.
+  - OpenRouter's free cap of 50 a day would take about 2 months per model. Use it only for Track A on one or two models.
+  - The Gemini free tier is too small for a full run. Use it for a labelled Track A sample.
 
-(These are the research report's 200-task figures scaled by 1.2 for 240 tasks.)
+### What $0 does to the launch
 
-**Biggest unknown:** how many tokens 2026 models actually spend. Milestone 3 runs a **10-task pilot per model** (about $1–25 per model) before any full run, and the budget is re-estimated from that.
+**Honest trade-off:** at $0 we can't run the big paid frontier models (Claude Opus/Fable, GPT flagships, Gemini Pro) ourselves, and those are the rows people care about most. The plan handles that three ways:
 
-**Funding:**
-- Assume we pay for the first launch ourselves.
-- After launch, with a credible board to point to, ask vendor developer-relations teams for credits and add GitHub Sponsors.
-- OpenAI's researcher programme (up to $1,000) is aimed at safety research, so not a sure thing.
-- Max, Ultra and Team Claude plans include monthly API credits, which could cover the Claude rows.
-- Don't run the private split on free tiers whose terms allow training on what we send (e.g. Google's free tier).
+1. **Launch with what's free:** the best open-weight models via Groq and NIM, plus free Gemini Flash and local models. "Which model can I run myself for Rust?" is interesting to Rust devs on its own.
+2. **Accept community submissions from day one,** clearly labelled "community-submitted, re-graded by us". A submission includes the model ID, settings, timestamps and raw API responses. We spot-check by asking a submitter to re-run a sample; anything that doesn't match is flagged publicly, never silently removed.
+3. **Apply to the Anthropic and OpenAI open-source programs** once the repo shows traction, then add maintainer-run frontier rows.
+
+**If money appears later:** the earlier estimate still holds. About $1,700 for 19 models × 240 tasks × 3 runs with batch discounts, or about $1,100 without the two priciest models.
+
+### Launch lineup (free sources; re-check IDs at the pilot)
+
+- **Open-weight via Groq / NVIDIA NIM:** the top coding models each hosts at pilot time (e.g. DeepSeek, Qwen, Kimi or GLM families). The exact list depends on what's free that month.
+- **Google:** free-tier Gemini Flash (Track A sample, public tasks only).
+- **Local:** 2–3 small coding models that fit an 8 GB card.
+- **Frontier:** community-submitted rows only, until program credits arrive.
+
+### Setup needed on your PC
+
+This PC doesn't have the tools installed yet. Milestone 1 includes installing:
+- **Rust:** rustup, with stable and a pinned nightly.
+- **Docker Desktop** (with WSL 2) for the sandbox.
+- **Ollama** for the local track.
+
+GitHub Actions can run the grader too, so heavy grading doesn't have to happen on your machine.
 
 ---
 
@@ -263,25 +293,27 @@ Times assume one person part-time (~10 h/week) with Rust experience. Writing tas
 
 | # | Milestone | Done when | Time |
 |---|---|---|---|
-| 0 | **Decisions** | The open decisions in §13 are answered | 1 week |
-| 1 | **Grader + image** | `rlb-grade` runs all 5 steps offline in the locked-down container. 10 hand-written seed tasks pass their own reference solutions. gVisor overhead measured. | 2–3 weeks |
-| 2 | **Harness, Track A** | Inspect integration scores 3 cheap models on the seed tasks end to end, with JSON results and cost tracking | 2 weeks |
-| 3 | **Pilot** | 40 tasks (5 per category) × all 19 rows × 1 run. Token budget re-estimated. Category weights and difficulty checked: is the top score in 30–60%? | 2 weeks, ~$100–300 |
-| 4 | **Task set v1.0** | 240 reviewed tasks (180 public, 60 private), all passing the quality gates | 8–12 weeks (the bulk of the work) |
+| 0 | **Name + setup** | Name chosen; Rust, Docker Desktop and Ollama installed; repo renamed; licence files added | 1 week |
+| 1 | **Grader + image** | `rlb-grade` runs all 5 steps offline in the locked-down container, locally and in GitHub Actions. 10 hand-written seed tasks pass their own reference solutions. gVisor overhead measured. | 2–3 weeks |
+| 2 | **Harness, Track A** | Inspect integration scores one Groq model, one NIM model and one local model on the seed tasks end to end, with JSON results | 2 weeks |
+| 3 | **Pilot ($0)** | 40 tasks (5 per category) × the free lineup × 1 run. Request counts and daily limits measured. Category weights and difficulty checked: is the top score in 30–60%? | 2 weeks |
+| 4 | **Task set v1.0** | 240 reviewed tasks (200 public, 40 private), all passing the quality gates. Opened to community task PRs once the task-writing guide and CI checks exist. | 8–12 weeks (the bulk of the work) |
 | 5 | **Track B + stats** | Fix loop, bootstrap intervals, rank bands, contamination gap | 2 weeks (alongside M4) |
-| 6 | **Full run + site** | 19 rows × 240 tasks × 3 runs × 2 tracks published on the static site, with all logs | 2 weeks, budget per §8 |
-| 7 | **Write-up** | Methodology paper (arXiv-style PDF) plus a human-written blog post of findings | 2 weeks |
-| 8 | **Launch** | Timed to the next major model release (see §11) | 1 week |
+| 6 | **Submissions pipeline** | `rlb run` writes a submission bundle; a CI workflow re-grades any submission PR and posts the scores; submission guide written | 2 weeks (alongside M4) |
+| 7 | **Full run + site** | Free lineup × 240 tasks × 3 runs × 2 tracks published, with all logs; any community frontier rows included and labelled | 3–4 weeks (spread over days to fit free-tier daily limits) |
+| 8 | **Write-up** | Paper and blog post, both written by you (see §11) | 2–3 weeks |
+| 9 | **Launch** | Timed to the next major model release (see §11) | 1 week |
 
-Rough total: **4–6 months** part-time. Track B and the stats work can happen alongside the task writing.
+Rough total: **5–7 months** part-time. Track B, the stats and the submissions pipeline can happen alongside task writing. Free-tier daily caps make the full run slower than a paid one.
 
 ---
 
 ## 11. Launch and keeping attention
 
 **Ground rules:**
+- **Everything posts from your personal account, Ammar-S-Malik** (GitHub repo, Reddit, HN, forum), so a real person stands behind it.
 - **Written by people, with any AI help disclosed.** The Rust community is wary of AI-generated content: rust-lang/rust banned LLM-authored contributions in August 2026, and r/rust removes posts that look AI-generated. Our own launch posts must be written by you, lead with methodology, and disclose any AI help.
-- **Frame it around Rust, not AI hype,** e.g. "What 19 AI models get wrong about the borrow checker".
+- **Frame it around Rust, not AI hype,** e.g. "What AI models get wrong about the borrow checker".
 
 **Launch sequence:**
 1. **Timing:** hold the finished board until a major model release, then score that model and launch within **24–72 hours**.
@@ -292,6 +324,13 @@ Rough total: **4–6 months** part-time. Track B and the stats work can happen a
    - users.rust-lang.org Announcements: state the problem, method and licence.
    - This Week in Rust: submit the findings blog post under "Observations/Thoughts" or "Research", since the project-updates section no longer takes pull requests and LLM-written articles are rejected.
 4. **After launch:** send the results to people who amplify benchmark results (e.g. Simon Willison) and to model vendors' developer-relations teams.
+
+**Paper and blog post (both):**
+- **Blog post:** a findings write-up, e.g. "What AI models get wrong about Rust's borrow checker", on your own site or dev.to. It doubles as the This Week in Rust submission.
+- **Paper:** a methodology paper on arXiv, in the cs.SE (software engineering) category. Two catches:
+  - **Endorsement:** since January 2026, first-time arXiv authors need an endorsement from an established author in the category; a university email no longer counts on its own. Plan to ask a researcher who works on Rust or code-generation benchmarks (for example an author of Rust-SWE-bench, RustEvo² or CRUST-Bench), showing them the finished paper and repo.
+  - **Writing:** arXiv now bans authors for a year over AI-written submissions they didn't check. Write it yourself, and disclose any AI help.
+- **Fallback if no endorsement comes:** publish the paper on **Zenodo**. It gives a citable DOI with no endorsement needed. Move it to arXiv once endorsed.
 
 **Afterwards:**
 - Score every major new model within 72 hours. Later updates go out as normal posts (Show HN doesn't allow minor updates).
@@ -306,24 +345,43 @@ Rough total: **4–6 months** part-time. Track B and the stats work can happen a
 | Risk | Mitigation |
 |---|---|
 | Broken or ambiguous tasks undermine trust | Quality gates in §3, second reviewer, mutation testing, public issue tracker, versioned fixes with no silent changes |
-| Models memorise public tasks | 25% private split, date stamps with a post-cutoff filter, canary strings, publish the public vs private gap |
-| Costs exceed the estimate (2026 models reason longer) | 10-task pilot per model first; drop or defer flagship rows; Track A only as a fallback |
+| Models memorise public tasks | Private split (about 15%), date stamps with a post-cutoff filter, canary strings, publish the public vs private gap |
+| No frontier models at launch ($0 budget) | Launch on open-weight and local models; community-submitted frontier rows re-graded by us; apply to Anthropic/OpenAI open-source programs once the repo has traction |
+| Free tiers shrink or vanish (Cerebras and possibly GitHub Models already did in 2026) | Use several providers; keep the harness provider-agnostic; record which provider served each row |
+| Fake or tampered community submissions | We re-grade every answer ourselves; raw API responses required; spot-check re-runs; "community" label on every such row |
+| One maintainer burns out | Automate runs and re-grading in CI; accept task and result PRs; keep v1 scope to Tracks A and B only |
+| No arXiv endorsement | Publish on Zenodo with a DOI first; move to arXiv once endorsed |
 | Unfair settings accusations | Fixed published rules, effort named in each row, raw logs public, no vendor previews |
 | Rust community rejects it as AI slop | Human-written posts and methodology, AI help disclosed, Rust-first framing, useful standalone grader |
 | Someone launches a similar board first | Ship Track A on a smaller set early if a competitor appears; the Miri/Clippy signals and the runnable grader remain the differentiators |
 | Malicious or runaway generated code | Network-less, read-only, resource-limited containers; optional gVisor |
-| Maintenance burden after launch | Automate new-model runs (one command plus CI); budget the fast lane; accept contributions |
+| Maintenance burden after launch | Automate new-model runs (one command plus CI); accept contributions |
 | Score stays below 1k stars | Treat influence as the primary goal; the standalone `rlb grade` tool gives Rust devs a reason to star beyond the leaderboard |
 
 ---
 
-## 13. Decisions needed from you
+## 13. Decisions
 
-1. **Name.** Must not clash with existing projects ("rustbench" and "RUST-BENCH" are already used). Check GitHub, crates.io and domains before choosing.
-2. **Budget ceiling** for the launch run: about $1,100 (no flagships), $1,700 (all 19, batched) or Track A only (about a third).
-3. **Who writes tasks.** You, collaborators, or community contributions from day one? Your own Rust experience sets the quality bar.
-4. **Where the private split lives** and who can run it (e.g. a private GitHub repo with you as sole runner).
-5. **Paper:** aim for an arXiv write-up (helps credibility and stars) or a blog post only?
-6. **Your public identity** on the launch posts: personal account or a project organisation.
+**Settled on 2026-12-16:**
+
+| # | Question | Answer |
+|---|---|---|
+| 2 | Budget | $0 (see §8) |
+| 3 | Who writes tasks | You, plus community contributions once the task guide and CI checks exist |
+| 4 | Private split | Small (about 40 tasks) in a private repo only you can see; sent only to no-training providers (see §3) |
+| 5 | Paper | Both arXiv (cs.SE, needs an endorser; Zenodo as fallback) and a blog post |
+| 6 | Public identity | Personal account Ammar-S-Malik; all work pushed to `main` |
+
+**Still open: the name.** These candidates were checked on 2026-12-16: no crate on crates.io, and no GitHub repo of the same name with any stars.
+
+| Name | Why it fits | Check result |
+|---|---|---|
+| **Ferrisbench** | Ferris the crab is the Rust community's mascot and is not a trademark, so it signals "Rust" without using the word | No GitHub repos, no crate |
+| **Borrowbench** | Names the borrow checker, the thing models get wrong most | One empty 0-star repo, no crate |
+| **Crabbench** | Short and friendly; Rust users call themselves crabs/Rustaceans | No GitHub repos, no crate |
+| **Oxidebench** | "Oxidize" is common Rust slang for rewriting in Rust | No GitHub repos, no crate |
+| **Borrowck-bench** | Very literal and searchable | No GitHub repos, no crate |
+
+Avoid putting "Rust" or "Cargo" at the front of the name. The Rust Foundation's trademark policy lets packages use them, but a name like "Rust Leaderboard" can look official, which the policy discourages. Before deciding, also check that the matching domain (e.g. ferrisbench.dev) is free.
 
 Once these are settled, Milestone 1 can start.
