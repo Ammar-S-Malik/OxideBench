@@ -1,0 +1,7 @@
+id = "json-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-9ee396cfe29fe8e310fc1948e51eddfd"
+ai_assisted = true

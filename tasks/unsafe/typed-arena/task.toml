@@ -1,0 +1,9 @@
+id = "typed-arena"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-f886bf8045be2c3e403b24f87fdd02b6"
+ai_assisted = true

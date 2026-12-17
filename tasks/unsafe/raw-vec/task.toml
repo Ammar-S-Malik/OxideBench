@@ -1,0 +1,9 @@
+id = "raw-vec"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-c930e02fc798ec74469b92e916425c6b"
+ai_assisted = true

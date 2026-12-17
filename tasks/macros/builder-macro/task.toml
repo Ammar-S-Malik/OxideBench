@@ -1,0 +1,7 @@
+id = "builder-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-ee2474cc74f06485b296b51420dac6d4"
+ai_assisted = true

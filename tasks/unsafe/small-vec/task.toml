@@ -1,0 +1,9 @@
+id = "small-vec"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-7704efab0c0ae269b26c22187e7b9791"
+ai_assisted = true

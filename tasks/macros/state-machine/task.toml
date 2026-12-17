@@ -1,0 +1,7 @@
+id = "state-machine"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-c456ff50b370b53bce31abe75246136c"
+ai_assisted = true
