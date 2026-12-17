@@ -5,6 +5,7 @@
 //! directly on this machine and is meant only for writing tasks you trust.
 
 mod docker;
+mod lint;
 mod prepare;
 mod result;
 mod scan;
@@ -87,6 +88,12 @@ enum Cmd {
         #[command(flatten)]
         sandbox: SandboxOpts,
     },
+    /// Check task metadata and layout across a set of tasks without building
+    /// anything (fast; run on every pull request)
+    Lint {
+        /// A task folder, or a folder of tasks (e.g. `tasks/`)
+        path: PathBuf,
+    },
     /// (internal) Run the grading steps on a prepared folder; used inside the container
     #[command(hide = true)]
     RunSteps {
@@ -138,6 +145,7 @@ fn real_main() -> Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Check { path, sandbox } => check(&path, &sandbox),
+        Cmd::Lint { path } => lint_cmd(&path),
         Cmd::RunSteps { task, work, out } => {
             let meta = TaskMeta::load(&task)?;
             let rep = steps::run_steps(&task, &work, &meta)?;
@@ -206,6 +214,28 @@ fn task_dirs(path: &Path) -> Result<Vec<PathBuf>> {
         anyhow::bail!("no task.toml found under {}", path.display());
     }
     Ok(dirs)
+}
+
+fn lint_cmd(path: &Path) -> Result<ExitCode> {
+    let dirs = task_dirs(path)?;
+    let found = lint::lint(&dirs);
+    for (dir, problems) in &found {
+        println!("FAIL  {}", dir.display().to_string().replace('\\', "/"));
+        for p in problems {
+            println!("        - {p}");
+        }
+    }
+    println!(
+        "{}{} of {} tasks are well formed",
+        if found.is_empty() { "" } else { "\n" },
+        dirs.len() - found.len(),
+        dirs.len()
+    );
+    Ok(if found.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
 }
 
 fn check(path: &Path, sb: &SandboxOpts) -> Result<ExitCode> {

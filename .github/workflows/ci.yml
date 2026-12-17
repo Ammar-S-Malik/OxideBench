@@ -46,20 +46,55 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the grading image
-        run: docker build -f image/Dockerfile -t oxidebench/grader:dev .
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1
       - run: cargo build --release --locked --manifest-path grader/Cargo.toml
-      - name: Check every task in the sandbox
-        run: grader/target/release/oxb-grade check tasks
+      - name: Lint every task (metadata, layout, unique canaries)
+        run: grader/target/release/oxb-grade lint tasks
+      - name: Pick the tasks to check
+        id: pick
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          # Pull requests that only touch tasks check just those tasks; any
+          # change to the grader, harness or image checks everything.
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only "origin/$BASE...HEAD")
+            if echo "$changed" | grep -qvE '^(tasks/|[^/]*\.md$|docs/)'; then
+              echo "dirs=tasks" >> "$GITHUB_OUTPUT"
+            else
+              dirs=$(echo "$changed" | grep '^tasks/' | cut -d/ -f1-3 | sort -u \
+                | grep -E '^tasks/[a-z0-9-]+/[a-z0-9-]+$' \
+                | while read -r d; do [ -f "$d/task.toml" ] && echo "$d"; done | tr '\n' ' ')
+              echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "dirs=tasks" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the grading image
+        if: steps.pick.outputs.dirs != ''
+        run: docker build -f image/Dockerfile -t oxidebench/grader:dev .
+      - name: Check the tasks in the sandbox
+        if: steps.pick.outputs.dirs != ''
+        env:
+          DIRS: ${{ steps.pick.outputs.dirs }}
+        run: |
+          for d in $DIRS; do
+            grader/target/release/oxb-grade check "$d" || fail=1
+          done
+          exit "${fail:-0}"
       - run: cargo build --release --locked --manifest-path harness/Cargo.toml
+        if: steps.pick.outputs.dirs == 'tasks'
       - name: Pipeline self-test (reference answers must score 100%)
+        if: steps.pick.outputs.dirs == 'tasks'
         run: |
           harness/target/release/oxb run --model reference --out runs/selftest-reference
           test "$(jq .passed runs/selftest-reference/summary.json)" = "$(jq .samples runs/selftest-reference/summary.json)"
       - name: Pipeline self-test (starter code must score 0%)
+        if: steps.pick.outputs.dirs == 'tasks'
         run: |
           harness/target/release/oxb run --model starter --out runs/selftest-starter
           test "$(jq .passed runs/selftest-starter/summary.json)" = 0
