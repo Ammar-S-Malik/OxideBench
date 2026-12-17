@@ -1,0 +1,7 @@
+id = "enum-dispatch"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-25bc16cbc2ff16b743555f4f74447624"
+ai_assisted = true

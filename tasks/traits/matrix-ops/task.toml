@@ -1,0 +1,7 @@
+id = "matrix-ops"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-bf32142ff46c388f707c401694f9c4ac"
+ai_assisted = true

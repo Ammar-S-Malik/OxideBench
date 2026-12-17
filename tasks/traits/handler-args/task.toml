@@ -1,0 +1,7 @@
+id = "handler-args"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-5263bb17ae7d2e32d4c48734ef63e02a"
+ai_assisted = true

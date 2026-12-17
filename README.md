@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and 48 tasks exist; more tasks and the results site
+> harness and 52 tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -89,10 +89,10 @@ every step with no warnings, and the starter does not pass.
 | Category | Tasks |
 |---|---|
 | Ownership and lifetimes | `zero-copy-tokenizer`, `bank-transfers`, `cow-normalize`, `split-borrows`, `rc-tree`, `cow-pipeline`, `vec-map` |
-| Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext` |
+| Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext`, `matrix-ops`, `handler-args` |
 | Async | `join-futures`, `oneshot-channel`, `fair-semaphore`, `watch-channel` (std only); `bounded-fetch`, `retry-backoff`, `first-ok` (tokio) |
 | Unsafe + Miri | `ring-buffer`, `raw-vec`, `cursor-list`, `typed-arena`, `small-vec`, `rc-lite`, `grid-columns` |
-| Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine` |
+| Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine`, `bitfield-macro`, `enum-dispatch` |
 | Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board`, `event-bus`, `generic-stats` |
 | Multi-file bug fix | `order-pipeline`, `inventory-ledger`, `csv-stats`, `rate-limiter`, `markdown-toc` |
 | API and edition drift | `edition-2024-port`, `async-closures`, `rpitit-port`, `edition-2024-unsafe`, `trait-upcasting` |

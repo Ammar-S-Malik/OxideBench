@@ -1,0 +1,7 @@
+id = "bitfield-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-5760d5bca881f0d2b7ed99d18e2b57f6"
+ai_assisted = true
