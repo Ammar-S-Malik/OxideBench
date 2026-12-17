@@ -1,0 +1,8 @@
+id = "edition-2024-unsafe"
+category = "drift"
+date = "2025-02-20"
+source = "original"
+difficulty = "medium"
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-5ea9a00fdf19b0b98cb124d25b5ab4f3"
+ai_assisted = true

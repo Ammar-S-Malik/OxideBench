@@ -1,0 +1,7 @@
+id = "trait-upcasting"
+category = "drift"
+date = "2025-04-03"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-572750669ebc96168cd30cc572713dc5"
+ai_assisted = true
