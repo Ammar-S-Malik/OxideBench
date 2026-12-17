@@ -1,0 +1,7 @@
+id = "precise-capturing"
+category = "drift"
+date = "2024-10-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-ca7cbf444e1308ea0715d75127146d3e"
+ai_assisted = true

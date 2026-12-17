@@ -1,0 +1,7 @@
+id = "edition-2024-macros"
+category = "drift"
+date = "2025-02-20"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-75c886ef4cc6ed3eaa7491251be92440"
+ai_assisted = true
