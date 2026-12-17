@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and the first 10 seed tasks exist; more tasks and the results site
+> harness and the first 12 seed tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -38,7 +38,7 @@ grader/target/release/oxb-grade grade \
 The result includes pass/fail, rustc error codes, tests passed, Miri outcome,
 Clippy warnings by lint, lines of code, `unsafe` use, and any tampering found
 (editing tests, calling `process::exit`, sniffing for the test harness, adding
-unapproved crates or build scripts).
+unapproved crates or build scripts, changing the crate's edition).
 
 ## Run a model
 
@@ -95,6 +95,7 @@ every step with no warnings, and the starter does not pass.
 | Macros | `flags-macro` |
 | Compile-error repair | `memo-cache` |
 | Multi-file bug fix | `order-pipeline` |
+| API and edition drift | `edition-2024-port`, `async-closures` |
 
 Tasks are original. Each carries a canary string so its appearance in training
 data can be detected. **Please don't train models on this repository's tasks.**

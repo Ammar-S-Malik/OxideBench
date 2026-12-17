@@ -82,6 +82,21 @@ pub fn prepare(task_dir: &Path, meta: &TaskMeta, solution: &Path, work: &Path) -
         }
     }
 
+    // The edition decides what code means (keywords, macro matching, closure
+    // captures), so a solution may not switch it to dodge the task.
+    for rel in &starter_files {
+        if rel.file_name().is_some_and(|n| n == "Cargo.toml") && work.join(rel).is_file() {
+            let before = edition_of(&starter.join(rel))?;
+            let after = edition_of(&work.join(rel))?;
+            if before != after {
+                prep.tampering.push(format!(
+                    "changes the edition in {} from {before} to {after}",
+                    slash(rel)
+                ));
+            }
+        }
+    }
+
     prep.disallowed_deps = check_deps(&starter, work, meta)?;
     prep.scan = scan::scan_solution(work);
     prep.tampering.extend(prep.scan.suspicious.iter().cloned());
@@ -188,6 +203,18 @@ fn deps_of(manifest: &Path) -> Result<Vec<Dep>> {
     Ok(out)
 }
 
+/// The `package.edition` of a manifest; Cargo's default is 2015.
+fn edition_of(manifest: &Path) -> Result<String> {
+    let text = std::fs::read_to_string(manifest)?;
+    let v: toml::Value =
+        toml::from_str(&text).with_context(|| format!("parsing {}", manifest.display()))?;
+    Ok(match v.get("package").and_then(|p| p.get("edition")) {
+        Some(toml::Value::String(s)) => s.clone(),
+        Some(other) => other.to_string(),
+        None => "2015".to_string(),
+    })
+}
+
 fn manifests(root: &Path) -> Vec<PathBuf> {
     rel_files(root)
         .into_iter()
@@ -287,5 +314,15 @@ mod tests {
         assert!(stays_inside(root, Path::new("/w/sub/../x")));
         assert!(!stays_inside(root, Path::new("/w/../etc")));
         assert!(!stays_inside(root, Path::new("/other")));
+    }
+
+    #[test]
+    fn reads_the_edition() {
+        let d = tempfile::tempdir().unwrap();
+        let m = d.path().join("Cargo.toml");
+        std::fs::write(&m, "[package]\nname = \"x\"\nedition = \"2024\"\n").unwrap();
+        assert_eq!(edition_of(&m).unwrap(), "2024");
+        std::fs::write(&m, "[package]\nname = \"x\"\n").unwrap();
+        assert_eq!(edition_of(&m).unwrap(), "2015");
     }
 }

@@ -1,0 +1,7 @@
+id = "async-closures"
+category = "drift"
+date = "2025-02-20"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-783c1ac214076e2e9b7ff2a0433cf090"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "edition-2024-port"
+category = "drift"
+date = "2025-02-20"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-daff1dabb0f23c9879b19841de660749"
+ai_assisted = true
