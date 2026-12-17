@@ -1,0 +1,7 @@
+id = "vec-map"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-c0d9958701661a029267fe0e9d35d9dc"
+ai_assisted = true

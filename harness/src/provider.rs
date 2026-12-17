@@ -263,7 +263,7 @@ impl Client {
     /// "request too large" rate-limit error) and server errors with backoff,
     /// honouring `Retry-After`.
     pub fn chat(&mut self, system: &str, user: &str) -> Result<Reply> {
-        let (url, body) = self.request_body(system, user);
+        let (url, mut body) = self.request_body(system, user);
         let mut attempt = 0u32;
         loop {
             self.pace();
@@ -313,12 +313,22 @@ impl Client {
                     } else if status == 429 || status >= 500 {
                         Err((format!("HTTP {status}: {}", clip(&text)), retry_after))
                     } else if status == 413 && text.contains("rate_limit_exceeded") {
-                        // Groq's free tier answers 413 when a request would
-                        // overflow the tokens-per-minute window. The same
-                        // request goes through once the window has emptied,
-                        // so wait a full minute.
-                        let wait = retry_after.unwrap_or_default().max(self.window);
-                        Err((format!("HTTP {status}: {}", clip(&text)), Some(wait)))
+                        // Groq's free tier answers 413 when the prompt plus the
+                        // output cap is more than one minute's token budget.
+                        // Lower the cap so the request fits; if it can't fit,
+                        // wait a full window and try again.
+                        match shrink_output_cap(&mut body, &text) {
+                            Some(cap) => Err((
+                                format!(
+                                    "HTTP {status}: request over the per-minute budget; output cap lowered to {cap} tokens"
+                                ),
+                                Some(Duration::ZERO),
+                            )),
+                            None => {
+                                let wait = retry_after.unwrap_or_default().max(self.window);
+                                Err((format!("HTTP {status}: {}", clip(&text)), Some(wait)))
+                            }
+                        }
                     } else {
                         bail!(
                             "{} returned HTTP {status}: {}",
@@ -391,6 +401,36 @@ impl Client {
             }
         }
     }
+}
+
+/// Smallest output cap worth asking for after lowering it.
+const MIN_OUTPUT_CAP: u64 = 1024;
+
+/// Reads `Limit L, Requested R` from a Groq 413 body and lowers the request's
+/// output cap by the excess plus a margin. Returns the new cap, or `None` if
+/// the numbers are missing or the cap would drop below [`MIN_OUTPUT_CAP`].
+fn shrink_output_cap(body: &mut Value, text: &str) -> Option<u64> {
+    let number_after = |label: &str| -> Option<u64> {
+        let rest = &text[text.find(label)? + label.len()..];
+        let digits: String = rest
+            .trim_start()
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect();
+        digits.parse().ok()
+    };
+    let limit = number_after("Limit")?;
+    let requested = number_after("Requested")?;
+    let excess = requested.checked_sub(limit)? + 256;
+    let field = ["max_completion_tokens", "max_tokens"]
+        .into_iter()
+        .find(|f| body.get(*f).is_some())?;
+    let cap = body[field].as_u64()?.checked_sub(excess)?;
+    if cap < MIN_OUTPUT_CAP {
+        return None;
+    }
+    body[field] = json!(cap);
+    Some(cap)
 }
 
 fn clip(s: &str) -> String {
@@ -510,6 +550,41 @@ mod tests {
         let started = std::time::Instant::now();
         assert_eq!(c.chat("s", "u").unwrap().content, "done");
         assert!(started.elapsed() >= Duration::from_millis(200));
+    }
+
+    #[test]
+    fn oversized_request_gets_a_smaller_output_cap() {
+        let ok = r#"{"choices":[{"message":{"content":"done"},"finish_reason":"stop"}]}"#;
+        let too_large = r#"{"error":{"message":"Request too large for model `m` on tokens per minute (TPM): Limit 8000, Requested 17760, please reduce your message size","code":"rate_limit_exceeded"}}"#;
+        let (url, rx) = serve(vec![
+            http("413 Payload Too Large", "", too_large),
+            http("200 OK", "", ok),
+        ]);
+        let p = lookup("custom", Some(url), None).unwrap();
+        let mut s = settings();
+        s.max_tokens = 16384;
+        let mut c = Client::new(p, "m".into(), s, None, 2, Duration::from_secs(10)).unwrap();
+        c.window = Duration::from_secs(30);
+        let started = std::time::Instant::now();
+        assert_eq!(c.chat("s", "u").unwrap().content, "done");
+        assert!(started.elapsed() < Duration::from_secs(5), "no window wait");
+        let _first = rx.recv().unwrap();
+        let second = rx.recv().unwrap();
+        assert_eq!(body(&second)["max_tokens"], 16384 - (17760 - 8000) - 256);
+    }
+
+    #[test]
+    fn shrink_gives_up_below_the_minimum() {
+        let mut b = json!({ "max_tokens": 2000 });
+        let text = "Limit 8000, Requested 9500";
+        assert_eq!(super::shrink_output_cap(&mut b, text), None);
+        assert_eq!(b["max_tokens"], 2000);
+        let mut b = json!({ "max_completion_tokens": 9000 });
+        assert_eq!(
+            super::shrink_output_cap(&mut b, "Limit 8000, Requested 9000"),
+            Some(7744)
+        );
+        assert_eq!(super::shrink_output_cap(&mut b, "no numbers"), None);
     }
 
     #[test]

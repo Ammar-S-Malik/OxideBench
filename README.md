@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and the 40-task pilot set exist; more tasks and the results site
+> harness and 44 tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -86,14 +86,14 @@ reference/    a known-good solution
 `oxb-grade check tasks/` verifies every task: well-formed, the reference passes
 every step with no warnings, and the starter does not pass.
 
-| Category | Tasks (5 each) |
+| Category | Tasks |
 |---|---|
-| Ownership and lifetimes | `zero-copy-tokenizer`, `bank-transfers`, `cow-normalize`, `split-borrows`, `rc-tree` |
+| Ownership and lifetimes | `zero-copy-tokenizer`, `bank-transfers`, `cow-normalize`, `split-borrows`, `rc-tree`, `cow-pipeline`, `vec-map` |
 | Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext` |
 | Async | `join-futures`, `oneshot-channel`, `fair-semaphore` (std only); `bounded-fetch`, `retry-backoff` (tokio) |
 | Unsafe + Miri | `ring-buffer`, `raw-vec`, `cursor-list`, `typed-arena`, `small-vec` |
 | Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine` |
-| Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board` |
+| Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board`, `event-bus`, `generic-stats` |
 | Multi-file bug fix | `order-pipeline`, `inventory-ledger`, `csv-stats`, `rate-limiter`, `markdown-toc` |
 | API and edition drift | `edition-2024-port`, `async-closures`, `rpitit-port`, `edition-2024-unsafe`, `trait-upcasting` |
 

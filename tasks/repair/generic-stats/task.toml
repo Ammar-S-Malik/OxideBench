@@ -1,0 +1,7 @@
+id = "generic-stats"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-faf83a6daf90b774dc9a1589f10f8180"
+ai_assisted = true

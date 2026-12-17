@@ -1,0 +1,7 @@
+id = "cow-pipeline"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-e8e6a4775cb4b337d1f209ed2da379f1"
+ai_assisted = true

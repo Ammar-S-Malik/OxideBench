@@ -1,0 +1,7 @@
+id = "event-bus"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-8a58523765e62908272da5401649e1f9"
+ai_assisted = true
