@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and 100 tasks exist; more tasks and the results site
+> harness and 102 tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -92,7 +92,7 @@ every step with no warnings, and the starter does not pass.
 | Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext`, `matrix-ops`, `handler-args`, `mini-serde`, `graph-traits`, `expr-visitor`, `reducer-store`, `type-map`, `typestate-request` |
 | Async | `join-futures`, `oneshot-channel`, `fair-semaphore`, `watch-channel`, `broadcast-channel`, `mini-executor`, `notify` (std only); `bounded-fetch`, `retry-backoff`, `first-ok`, `buffered-map`, `kv-actor`, `single-flight` (tokio) |
 | Unsafe + Miri | `ring-buffer`, `raw-vec`, `cursor-list`, `typed-arena`, `small-vec`, `rc-lite`, `grid-columns`, `bump-arena`, `slot-map`, `spsc-queue`, `cast-slice`, `aligned-buf`, `c-string-api` |
-| Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine`, `bitfield-macro`, `enum-dispatch`, `cli-args-macro`, `html-macro`, `newtype-macro`, `query-macro` |
+| Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine`, `bitfield-macro`, `enum-dispatch`, `cli-args-macro`, `html-macro`, `newtype-macro`, `query-macro`, `units-macro`, `router-macro` |
 | Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board`, `event-bus`, `generic-stats`, `inventory-borrows`, `worker-pool`, `parser-lifetimes`, `plugin-registry`, `async-jobs`, `numeric-stats` |
 | Multi-file bug fix | `order-pipeline`, `inventory-ledger`, `csv-stats`, `rate-limiter`, `markdown-toc`, `url-router`, `ledger-import`, `json-pointer`, `cron-schedule`, `stack-vm`, `mini-template` |
 | API and edition drift | `edition-2024-port`, `async-closures`, `rpitit-port`, `edition-2024-unsafe`, `trait-upcasting`, `disjoint-mut`, `lazy-globals`, `fixed-size-apis`, `dyn-async-trait`, `precise-capturing`, `edition-2024-macros` |

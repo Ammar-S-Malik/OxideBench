@@ -1,0 +1,7 @@
+id = "router-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-7bfc3d3ad192582f43e12448438b9dba"
+ai_assisted = true
