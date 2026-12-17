@@ -1,0 +1,7 @@
+id = "line-index"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-b16829e0e2817299a7a675746257ea98"
+ai_assisted = true

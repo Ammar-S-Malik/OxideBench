@@ -1,0 +1,7 @@
+id = "inventory-borrows"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-cedd61a48c572333e042258030416752"
+ai_assisted = true

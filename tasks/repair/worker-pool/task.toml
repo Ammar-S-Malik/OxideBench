@@ -1,0 +1,7 @@
+id = "worker-pool"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-94ce99c917c680bf69222312d954a9a6"
+ai_assisted = true

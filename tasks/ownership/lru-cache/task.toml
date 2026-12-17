@@ -1,0 +1,7 @@
+id = "lru-cache"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-1daf601f24c66c72e1cabc826faf7336"
+ai_assisted = true
