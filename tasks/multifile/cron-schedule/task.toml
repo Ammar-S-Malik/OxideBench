@@ -1,0 +1,7 @@
+id = "cron-schedule"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-37e97d03a35c6901c1ea6cfae8fbbf32"
+ai_assisted = true

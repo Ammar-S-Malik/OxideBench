@@ -1,0 +1,7 @@
+id = "json-pointer"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-ffd48f8cacbe693eeca044634f06b037"
+ai_assisted = true

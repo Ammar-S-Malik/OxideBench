@@ -1,0 +1,7 @@
+id = "dyn-async-trait"
+category = "drift"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-f2c90700e55bcf2c1e33126c8a718d5a"
+ai_assisted = true

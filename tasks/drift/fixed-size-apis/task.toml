@@ -1,0 +1,7 @@
+id = "fixed-size-apis"
+category = "drift"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-8e481e5b707c7dde01e47d9cd0e983a1"
+ai_assisted = true
