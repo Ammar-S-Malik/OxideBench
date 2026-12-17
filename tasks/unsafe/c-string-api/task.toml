@@ -1,0 +1,9 @@
+id = "c-string-api"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-33ed8027785aa55928a33faaf0e99f77"
+ai_assisted = true
