@@ -1,0 +1,8 @@
+id = "async-jobs"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+allowed_crates = ["tokio"]
+canary = "OXIDEBENCH-CANARY-01077694b6a40aab618fc12ab9d86f0b"
+ai_assisted = true

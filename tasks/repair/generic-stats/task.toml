@@ -3,5 +3,5 @@ category = "repair"
 date = "2026-12-17"
 source = "original"
 difficulty = "medium"
-canary = "OXIDEBENCH-CANARY-faf83a6daf90b774dc9a1589f10f8180"
+canary = "OXIDEBENCH-CANARY-4318fb7992605e77361605554e3cb3ab"
 ai_assisted = true

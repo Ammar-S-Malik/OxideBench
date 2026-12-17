@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and 86 tasks exist; more tasks and the results site
+> harness and 87 tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -93,7 +93,7 @@ every step with no warnings, and the starter does not pass.
 | Async | `join-futures`, `oneshot-channel`, `fair-semaphore`, `watch-channel`, `broadcast-channel`, `mini-executor` (std only); `bounded-fetch`, `retry-backoff`, `first-ok`, `buffered-map`, `kv-actor` (tokio) |
 | Unsafe + Miri | `ring-buffer`, `raw-vec`, `cursor-list`, `typed-arena`, `small-vec`, `rc-lite`, `grid-columns`, `bump-arena`, `slot-map`, `spsc-queue`, `cast-slice` |
 | Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine`, `bitfield-macro`, `enum-dispatch`, `cli-args-macro`, `html-macro`, `newtype-macro`, `query-macro` |
-| Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board`, `event-bus`, `generic-stats`, `inventory-borrows`, `worker-pool`, `parser-lifetimes`, `plugin-registry` |
+| Compile-error repair | `memo-cache`, `graph-borrows`, `config-lifetimes`, `dyn-shapes`, `task-board`, `event-bus`, `generic-stats`, `inventory-borrows`, `worker-pool`, `parser-lifetimes`, `plugin-registry`, `async-jobs`, `generic-stats` |
 | Multi-file bug fix | `order-pipeline`, `inventory-ledger`, `csv-stats`, `rate-limiter`, `markdown-toc`, `url-router`, `ledger-import`, `json-pointer`, `cron-schedule` |
 | API and edition drift | `edition-2024-port`, `async-closures`, `rpitit-port`, `edition-2024-unsafe`, `trait-upcasting`, `disjoint-mut`, `lazy-globals`, `fixed-size-apis`, `dyn-async-trait` |
 
