@@ -1,0 +1,7 @@
+id = "watch-channel"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-0fdab81a05c3f9094aadf0194c18fd56"
+ai_assisted = true

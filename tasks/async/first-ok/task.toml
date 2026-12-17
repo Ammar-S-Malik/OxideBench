@@ -1,0 +1,8 @@
+id = "first-ok"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+allowed_crates = ["tokio"]
+canary = "OXIDEBENCH-CANARY-b023bb7321e91165c081618fc05ef197"
+ai_assisted = true

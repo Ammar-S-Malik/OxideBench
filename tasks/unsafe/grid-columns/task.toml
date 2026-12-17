@@ -1,0 +1,9 @@
+id = "grid-columns"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-8fee31ab7cda17fe6137a796cca6a244"
+ai_assisted = true
