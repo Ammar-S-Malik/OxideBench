@@ -1,0 +1,7 @@
+id = "mini-executor"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-22d508c799f46d38cf27d08ec9f04e56"
+ai_assisted = true
