@@ -1,0 +1,7 @@
+id = "graph-clone"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-f1b8df5a95ce69c439fe2f7345f6c763"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "expr-visitor"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-ee0d2c0ffb796e322a6d2574a15de397"
+ai_assisted = true

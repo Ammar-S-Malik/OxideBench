@@ -1,0 +1,7 @@
+id = "event-bus"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-446c93160f4720ee8a0b079af89f3192"
+ai_assisted = true

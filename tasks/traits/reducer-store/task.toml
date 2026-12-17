@@ -1,0 +1,7 @@
+id = "reducer-store"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-f786e45216967f8a09fcc5444dd2f9fb"
+ai_assisted = true
