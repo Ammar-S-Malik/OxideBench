@@ -1,0 +1,7 @@
+id = "graph-traits"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-937cada49fdb4ba80b1be602cc3ce2bd"
+ai_assisted = true

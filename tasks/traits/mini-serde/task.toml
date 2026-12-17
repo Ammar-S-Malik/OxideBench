@@ -1,0 +1,7 @@
+id = "mini-serde"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-2a8311798099f2eb1863f71332d8c8e9"
+ai_assisted = true

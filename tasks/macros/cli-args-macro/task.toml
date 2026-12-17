@@ -1,0 +1,7 @@
+id = "cli-args-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-a054634ea9ad5bfd8e5f81eff5efbf5e"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "html-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-e6979604a0bbd797856a3e4db3b9cf64"
+ai_assisted = true
