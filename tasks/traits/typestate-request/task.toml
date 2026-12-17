@@ -1,0 +1,7 @@
+id = "typestate-request"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-66537c18214e6114a0cb05f5bb79e5f7"
+ai_assisted = true

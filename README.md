@@ -3,7 +3,7 @@
 **An open leaderboard of how well AI models write Rust.**
 
 > Work in progress. There are no published results yet. The grader, the model
-> harness and 94 tasks exist; more tasks and the results site
+> harness and 96 tasks exist; more tasks and the results site
 > come next. See [PLAN.md](PLAN.md) for the full plan.
 
 Most coding benchmarks are Python. Rust is different: the borrow checker,
@@ -89,7 +89,7 @@ every step with no warnings, and the starter does not pass.
 | Category | Tasks |
 |---|---|
 | Ownership and lifetimes | `zero-copy-tokenizer`, `bank-transfers`, `cow-normalize`, `split-borrows`, `rc-tree`, `cow-pipeline`, `vec-map`, `lru-cache`, `line-index`, `arena-tree`, `undo-history`, `event-hub`, `graph-clone`, `box-tree`, `edit-cursor` |
-| Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext`, `matrix-ops`, `handler-args`, `mini-serde`, `graph-traits`, `expr-visitor`, `reducer-store` |
+| Traits, generics, GATs | `monoid-fold`, `lending-iterator`, `typed-units`, `binary-codec`, `iter-ext`, `matrix-ops`, `handler-args`, `mini-serde`, `graph-traits`, `expr-visitor`, `reducer-store`, `type-map`, `typestate-request` |
 | Async | `join-futures`, `oneshot-channel`, `fair-semaphore`, `watch-channel`, `broadcast-channel`, `mini-executor` (std only); `bounded-fetch`, `retry-backoff`, `first-ok`, `buffered-map`, `kv-actor` (tokio) |
 | Unsafe + Miri | `ring-buffer`, `raw-vec`, `cursor-list`, `typed-arena`, `small-vec`, `rc-lite`, `grid-columns`, `bump-arena`, `slot-map`, `spsc-queue`, `cast-slice` |
 | Macros | `flags-macro`, `string-enum`, `json-macro`, `builder-macro`, `state-machine`, `bitfield-macro`, `enum-dispatch`, `cli-args-macro`, `html-macro`, `newtype-macro`, `query-macro` |

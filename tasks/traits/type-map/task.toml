@@ -1,0 +1,7 @@
+id = "type-map"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-7c3f66cecabae429ef3fa40939b121d2"
+ai_assisted = true
