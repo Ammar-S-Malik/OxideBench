@@ -1,0 +1,7 @@
+id = "notify"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-28a6bf4759fe6fe5bd42f07c7ec68ee7"
+ai_assisted = true

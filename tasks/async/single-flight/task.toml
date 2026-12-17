@@ -1,0 +1,8 @@
+id = "single-flight"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+allowed_crates = ["tokio"]
+canary = "OXIDEBENCH-CANARY-38f40175889174ee821da209d8d5225f"
+ai_assisted = true
