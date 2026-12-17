@@ -1,0 +1,8 @@
+id = "buffered-map"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+allowed_crates = ["tokio"]
+canary = "OXIDEBENCH-CANARY-f86305844dcc07fbe57a1f5022f667e6"
+ai_assisted = true

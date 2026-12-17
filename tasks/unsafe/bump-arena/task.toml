@@ -1,0 +1,9 @@
+id = "bump-arena"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-8bf1aa0ea815a2f585c22b9b81ff7012"
+ai_assisted = true

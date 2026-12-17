@@ -1,0 +1,7 @@
+id = "broadcast-channel"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-dc53fe89e945b4a3c2835715afffd1fe"
+ai_assisted = true

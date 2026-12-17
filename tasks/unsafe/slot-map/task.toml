@@ -1,0 +1,9 @@
+id = "slot-map"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-c8c237f3561924b159bb7d3a621c8a31"
+ai_assisted = true
