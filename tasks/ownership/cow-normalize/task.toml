@@ -1,0 +1,7 @@
+id = "cow-normalize"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-a5b77fb2c3e614155b1551d6ff400219"
+ai_assisted = true

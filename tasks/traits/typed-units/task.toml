@@ -1,0 +1,7 @@
+id = "typed-units"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-414ad4226ce138670ef4b7e8b13c17ca"
+ai_assisted = true

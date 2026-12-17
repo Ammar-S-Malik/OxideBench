@@ -1,0 +1,7 @@
+id = "split-borrows"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-92c19ece94d1de43ccaec9da8d0e7b53"
+ai_assisted = true

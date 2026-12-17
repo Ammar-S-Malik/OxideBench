@@ -1,0 +1,7 @@
+id = "binary-codec"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-377eba9d28f753e57573bdf5f8a60dd3"
+ai_assisted = true

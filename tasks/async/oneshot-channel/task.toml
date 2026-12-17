@@ -1,0 +1,7 @@
+id = "oneshot-channel"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-16cdfcb34838b14415e69ddde81a4e00"
+ai_assisted = true

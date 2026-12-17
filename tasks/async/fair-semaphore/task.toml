@@ -1,0 +1,7 @@
+id = "fair-semaphore"
+category = "async"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-23eb9533e09addfb9b522a4689628347"
+ai_assisted = true

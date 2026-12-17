@@ -1,0 +1,7 @@
+id = "rc-tree"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-a19d9b8d236561242ad78e611ed54ec2"
+ai_assisted = true

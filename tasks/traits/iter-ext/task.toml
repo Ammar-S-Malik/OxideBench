@@ -1,0 +1,7 @@
+id = "iter-ext"
+category = "traits"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-f019100a4568e7dfb8d3c0e40820511a"
+ai_assisted = true
