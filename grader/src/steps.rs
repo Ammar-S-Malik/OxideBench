@@ -179,6 +179,10 @@ pub fn run_steps(task_dir: &Path, work: &Path, meta: &TaskMeta) -> Result<StepsR
     rep.tests_failed = counts.failed;
     rep.tests_compile_error =
         !rep.tests_ran && !out.timed_out && out.stderr.contains("could not compile");
+    if rep.tests_compile_error && rep.diagnostics.is_empty() {
+        // The crate built, but the hidden tests don't compile against it.
+        rep.diagnostics = truncate(&compiler_errors(&out.stderr), DIAG_LIMIT);
+    }
 
     // 3. Miri (tasks with unsafe code)
     if meta.needs_miri {
@@ -202,6 +206,10 @@ pub fn run_steps(task_dir: &Path, work: &Path, meta: &TaskMeta) -> Result<StepsR
         c.env("MIRIFLAGS", MIRIFLAGS);
         let out = exec(c, secs(meta.timeouts.miri_secs), &logs, "miri")?;
         rep.durations_secs.insert("miri".into(), out.secs);
+        if !out.success && !out.timed_out && rep.diagnostics.is_empty() {
+            let both = format!("{}\n{}", out.stdout, out.stderr);
+            rep.diagnostics = truncate(&miri_errors(&both), DIAG_LIMIT);
+        }
         rep.miri = if out.timed_out {
             "timeout"
         } else if out.success {
@@ -412,6 +420,53 @@ fn truncate(s: &str, max: usize) -> String {
     format!("{}\n[... truncated]", &s[..end])
 }
 
+/// The rendered compiler errors in cargo's human-readable stderr: every
+/// line from the first `error` on, minus cargo's own progress lines.
+fn compiler_errors(stderr: &str) -> String {
+    let progress = [
+        "Compiling ",
+        "Checking ",
+        "Finished ",
+        "Running ",
+        "Blocking ",
+        "Locking ",
+        "Updating ",
+        "Downloaded ",
+    ];
+    let mut out = String::new();
+    let mut started = false;
+    for line in stderr.lines() {
+        if !started && !line.starts_with("error") {
+            continue;
+        }
+        started = true;
+        if progress.iter().any(|p| line.trim_start().starts_with(p)) {
+            continue;
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
+}
+
+/// Miri's report: from the first `error: Undefined Behavior` (or any other
+/// Miri `error:` line) for at most 40 lines.
+fn miri_errors(output: &str) -> String {
+    let lines: Vec<&str> = output.lines().collect();
+    let start = lines
+        .iter()
+        .position(|l| l.contains("Undefined Behavior"))
+        .or_else(|| {
+            lines
+                .iter()
+                .position(|l| l.trim_start().starts_with("error"))
+        });
+    match start {
+        Some(i) => lines[i..lines.len().min(i + 40)].join("\n"),
+        None => tail(output, 2048),
+    }
+}
+
 fn tail(s: &str, max: usize) -> String {
     if s.len() <= max {
         return s.to_string();
@@ -425,6 +480,24 @@ fn tail(s: &str, max: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn compiler_errors_skip_progress_lines() {
+        let stderr = "   Compiling foo v0.1.0\nwarning: unused\nerror[E0277]: `Foo: Copy` is not satisfied\n  --> tests/a.rs:3:5\n   Compiling bar v0.1.0\nerror: could not compile `foo` (test \"a\")\n";
+        assert_eq!(
+            super::compiler_errors(stderr),
+            "error[E0277]: `Foo: Copy` is not satisfied\n  --> tests/a.rs:3:5\nerror: could not compile `foo` (test \"a\")\n"
+        );
+    }
+
+    #[test]
+    fn miri_errors_start_at_undefined_behavior() {
+        let out = "running 3 tests\ntest a ... ok\nerror: Undefined Behavior: retag\n  --> src/lib.rs:50:13\nnote: x\n";
+        assert_eq!(
+            super::miri_errors(out),
+            "error: Undefined Behavior: retag\n  --> src/lib.rs:50:13\nnote: x"
+        );
+    }
+
     use super::*;
 
     #[test]

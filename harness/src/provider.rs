@@ -156,6 +156,9 @@ pub struct Client {
     min_interval: Duration,
     last: Option<Instant>,
     retries: u32,
+    /// How long to wait after Groq's 413 rate-limit error: one full
+    /// tokens-per-minute window.
+    window: Duration,
 }
 
 impl Client {
@@ -196,6 +199,7 @@ impl Client {
             min_interval,
             last: None,
             retries,
+            window: Duration::from_secs(60),
         })
     }
 
@@ -255,8 +259,9 @@ impl Client {
         }
     }
 
-    /// One system + user turn. Retries rate limits (429) and server errors
-    /// with backoff, honouring `Retry-After`.
+    /// One system + user turn. Retries rate limits (429, and Groq's 413
+    /// "request too large" rate-limit error) and server errors with backoff,
+    /// honouring `Retry-After`.
     pub fn chat(&mut self, system: &str, user: &str) -> Result<Reply> {
         let (url, body) = self.request_body(system, user);
         let mut attempt = 0u32;
@@ -307,6 +312,13 @@ impl Client {
                         }
                     } else if status == 429 || status >= 500 {
                         Err((format!("HTTP {status}: {}", clip(&text)), retry_after))
+                    } else if status == 413 && text.contains("rate_limit_exceeded") {
+                        // Groq's free tier answers 413 when a request would
+                        // overflow the tokens-per-minute window. The same
+                        // request goes through once the window has emptied,
+                        // so wait a full minute.
+                        let wait = retry_after.unwrap_or_default().max(self.window);
+                        Err((format!("HTTP {status}: {}", clip(&text)), Some(wait)))
                     } else {
                         bail!(
                             "{} returned HTTP {status}: {}",
@@ -481,6 +493,37 @@ mod tests {
         assert_eq!(body(&req)["reasoning_effort"], "high");
         assert_eq!(body(&req)["max_tokens"], 100);
         assert!(body(&req).get("temperature").is_none());
+    }
+
+    #[test]
+    fn rate_limit_413_is_retried() {
+        let ok = r#"{"choices":[{"message":{"content":"done"},"finish_reason":"stop"}]}"#;
+        let too_large = r#"{"error":{"message":"Request too large","type":"tokens","code":"rate_limit_exceeded"}}"#;
+        let (url, _rx) = serve(vec![
+            http("413 Payload Too Large", "Retry-After: 0\r\n", too_large),
+            http("200 OK", "", ok),
+        ]);
+        let p = lookup("custom", Some(url), None).unwrap();
+        let mut c =
+            Client::new(p, "m".into(), settings(), None, 2, Duration::from_secs(10)).unwrap();
+        c.window = Duration::from_millis(200);
+        let started = std::time::Instant::now();
+        assert_eq!(c.chat("s", "u").unwrap().content, "done");
+        assert!(started.elapsed() >= Duration::from_millis(200));
+    }
+
+    #[test]
+    fn plain_413_is_not_retried() {
+        let (url, _rx) = serve(vec![http(
+            "413 Payload Too Large",
+            "",
+            r#"{"error":"too big"}"#,
+        )]);
+        let p = lookup("custom", Some(url), None).unwrap();
+        let mut c =
+            Client::new(p, "m".into(), settings(), None, 3, Duration::from_secs(10)).unwrap();
+        let e = c.chat("s", "u").unwrap_err().to_string();
+        assert!(e.contains("HTTP 413"), "{e}");
     }
 
     #[test]
