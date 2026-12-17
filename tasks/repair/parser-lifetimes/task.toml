@@ -1,0 +1,7 @@
+id = "parser-lifetimes"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-bdc8d53923a3dca2e62646bfa37a1031"
+ai_assisted = true

@@ -1,0 +1,7 @@
+id = "arena-tree"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-771309ce26edeff220c0c72267c57e10"
+ai_assisted = true

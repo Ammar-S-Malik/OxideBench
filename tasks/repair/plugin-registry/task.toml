@@ -1,0 +1,7 @@
+id = "plugin-registry"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-d3b694af94632c221248025e293b87cb"
+ai_assisted = true

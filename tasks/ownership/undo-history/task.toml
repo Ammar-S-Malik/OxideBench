@@ -1,0 +1,7 @@
+id = "undo-history"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-a7b31c74a9d9aaacccad0b2c2fff80de"
+ai_assisted = true
