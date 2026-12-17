@@ -1,0 +1,7 @@
+id = "box-tree"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-acfbc2bfd69a70d98d77343dc05722d9"
+ai_assisted = true

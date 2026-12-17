@@ -48,6 +48,7 @@ fn every_receiver_sees_every_message() {
     assert_eq!(a.try_recv(), Ok(2));
     assert_eq!(a.try_recv(), Err(TryRecvError::Empty));
     assert_eq!(b.len(), 2);
+    assert!(!b.is_empty());
     assert_eq!(b.try_recv(), Ok(1));
     assert_eq!(b.try_recv(), Ok(2));
     assert!(b.is_empty());

@@ -1,0 +1,7 @@
+id = "edit-cursor"
+category = "ownership"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-e23560e506b4fb826e32a58b917f3d5f"
+ai_assisted = true
