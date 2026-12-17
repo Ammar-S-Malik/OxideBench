@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "event-bus"
+name = "event-hub"
 version = "0.1.0"

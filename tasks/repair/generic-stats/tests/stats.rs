@@ -1,80 +1,77 @@
-// OXIDEBENCH-CANARY-4318fb7992605e77361605554e3cb3ab
-use generic_stats::{Number, frequencies, mean, mean_by, median, min_max, summary, variance};
+// OXIDEBENCH-CANARY-faf83a6daf90b774dc9a1589f10f8180
+use std::collections::HashMap;
+
+use generic_stats::{histogram, largest, mean, parse_all, sum_by_key, top_n};
 
 #[test]
-fn means_in_the_numbers_own_type() {
-    assert_eq!(mean(&[1, 2, 4]), Some(2), "integer division");
-    assert_eq!(mean(&[1.0, 2.0, 4.5]), Some(2.5));
-    assert_eq!(mean(&[7u64]), Some(7));
-    assert_eq!(mean::<f32>(&[]), None);
-    assert_eq!(i32::ZERO, 0);
-    assert_eq!(f64::ZERO, 0.0);
-    assert_eq!(<u32 as Number>::from_usize(3), 3);
+fn sums_per_key() {
+    let sales = [("ann", 3u32), ("bob", 5), ("ann", 4)];
+    let by = sum_by_key(&sales, |s| s.0, |s| s.1);
+    assert_eq!(by.len(), 2);
+    assert_eq!(by["ann"], 7);
+    assert_eq!(by["bob"], 5);
+    let lens = sum_by_key(&["aa", "b", "cc"], |w| w.len(), |_| 1.5f64);
+    assert_eq!(lens[&2], 3.0);
 }
 
 #[test]
-fn ranges_and_spread() {
-    assert_eq!(min_max(&[3, -1, 8, 2]), Some((-1, 8)));
-    assert_eq!(min_max(&[f64::NAN, 2.0, 1.0]), Some((1.0, 2.0)));
-    assert_eq!(min_max::<i64>(&[]), None);
-    assert_eq!(variance(&[2, 4, 4, 4, 5, 5, 7, 9]), Some(4.0));
-    assert_eq!(variance::<u32>(&[]), None);
+fn top_entries() {
+    let m: HashMap<&str, i32> = [("a", 3), ("b", 9), ("c", 3), ("d", 1)].into();
+    assert_eq!(top_n(&m, 3), [("b", 9), ("a", 3), ("c", 3)]);
+    assert_eq!(top_n(&m, 10).len(), 4);
+    assert!(top_n(&m, 0).is_empty());
 }
 
 #[test]
-fn medians() {
-    assert_eq!(median(&[5, 1, 3]), Some(3));
-    assert_eq!(median(&[4, 1, 3, 2]), Some(2), "integer mean of 2 and 3");
-    assert_eq!(median(&[4.0, 1.0, 3.0, 2.0]), Some(2.5));
-    assert_eq!(median(&[1.0, f32::NAN]), None);
-    assert_eq!(median::<i32>(&[]), None);
+fn nan_values_sort_last() {
+    let m: HashMap<String, f64> = [
+        ("x".into(), f64::NAN),
+        ("y".into(), 2.0),
+        ("z".into(), 7.5),
+        ("w".into(), f64::NAN),
+    ]
+    .into();
+    let top = top_n(&m, 4);
+    assert_eq!(top[0], ("z".to_owned(), 7.5));
+    assert_eq!(top[1], ("y".to_owned(), 2.0));
+    assert_eq!(top[2].0, "w");
+    assert_eq!(top[3].0, "x");
+    assert!(top[2].1.is_nan());
 }
 
 #[test]
-fn counting() {
-    let words = "the cat and the hat and the bat".split(' ');
+fn means() {
+    assert_eq!(mean([1u8, 2, 3, 4]), Some(2.5));
+    assert_eq!(mean(vec![0.5f64, 1.5]), Some(1.0));
+    assert_eq!(mean(Vec::<i32>::new()), None);
+    assert_eq!(mean([i32::MAX, i32::MAX]), Some(f64::from(i32::MAX)));
+}
+
+#[test]
+fn histograms() {
+    let h = histogram(&["b", "a", "b", "c", "b"]);
     assert_eq!(
-        frequencies(words),
-        [("the", 3), ("and", 2), ("cat", 1), ("hat", 1), ("bat", 1)]
+        h.into_iter().collect::<Vec<_>>(),
+        [("a", 1), ("b", 3), ("c", 1)]
     );
-    assert_eq!(frequencies(vec![2, 1, 2, 1, 3]), [(2, 2), (1, 2), (3, 1)]);
-    assert!(frequencies(Vec::<String>::new()).is_empty());
+    let words = vec![String::from("x"), String::from("x")];
+    assert_eq!(histogram(&words)[&String::from("x")], 2);
 }
 
 #[test]
-fn grouped_means() {
-    #[derive(Clone, Copy)]
-    struct Sale {
-        region: char,
-        amount: u32,
-    }
-    let sales = [
-        Sale {
-            region: 'w',
-            amount: 10,
-        },
-        Sale {
-            region: 'e',
-            amount: 4,
-        },
-        Sale {
-            region: 'w',
-            amount: 20,
-        },
-        Sale {
-            region: 'e',
-            amount: 5,
-        },
-    ];
-    assert_eq!(
-        mean_by(&sales, |s| (s.region, f64::from(s.amount))),
-        [('e', 4.5), ('w', 15.0)]
-    );
+fn parsing() {
+    assert_eq!(parse_all::<u16>(" 1 20  300 "), Ok(vec![1, 20, 300]));
+    assert!(parse_all::<u8>("1 300 x").is_err());
+    assert_eq!(parse_all::<f32>(""), Ok(vec![]));
 }
 
 #[test]
-fn summaries() {
-    assert_eq!(summary(&[3, 1, 2]), "n=3 mean=2 min=1 max=3");
-    assert_eq!(summary(&[0.5, 1.5]), "n=2 mean=1 min=0.5 max=1.5");
-    assert_eq!(summary::<u64>(&[]), "n=0");
+fn largest_items() {
+    assert_eq!(largest(&[3, 9, 2, 9]), Some(&9));
+    assert_eq!(largest(&[f64::NAN, 1.0, f64::NAN, 4.0, 2.0]), Some(&4.0));
+    assert_eq!(largest::<f32>(&[f32::NAN]), None);
+    assert_eq!(largest::<u8>(&[]), None);
+    let words = ["pear", "apple", "zoo", "zoo"];
+    let w = largest(&words).unwrap();
+    assert!(std::ptr::eq(w, &words[2]));
 }

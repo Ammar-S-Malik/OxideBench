@@ -1,5 +1,5 @@
 // OXIDEBENCH-CANARY-446c93160f4720ee8a0b079af89f3192
-use event_bus::{Bus, Subscription};
+use event_hub::{Bus, Subscription};
 use std::cell::RefCell;
 use std::rc::Rc;
 
