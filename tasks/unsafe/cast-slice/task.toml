@@ -1,0 +1,9 @@
+id = "cast-slice"
+category = "unsafe"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+needs_miri = true
+allow_unsafe = true
+canary = "OXIDEBENCH-CANARY-dcbb79b36ec4d45bf67fa675b4823945"
+ai_assisted = true
