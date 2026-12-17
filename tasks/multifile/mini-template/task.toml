@@ -1,0 +1,7 @@
+id = "mini-template"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-1a168d76fea2beeb03fa4d8b7c2450a7"
+ai_assisted = true

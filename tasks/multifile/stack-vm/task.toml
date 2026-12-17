@@ -1,0 +1,7 @@
+id = "stack-vm"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-a97ee90d645dcfaf877a93cc6a10bb36"
+ai_assisted = true
