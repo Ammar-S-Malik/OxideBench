@@ -1,0 +1,7 @@
+id = "query-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-525cd6c26f837bfda10d92daee018c5a"
+ai_assisted = true

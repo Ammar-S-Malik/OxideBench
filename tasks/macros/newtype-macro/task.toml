@@ -1,0 +1,7 @@
+id = "newtype-macro"
+category = "macros"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-bdd001f6a5441cb0b9deb06bf9a5d60a"
+ai_assisted = true
