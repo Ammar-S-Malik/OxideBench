@@ -1,0 +1,7 @@
+id = "lazy-globals"
+category = "drift"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-91f9bf8d03f5c4ae365f2dc85cb6f502"
+ai_assisted = true

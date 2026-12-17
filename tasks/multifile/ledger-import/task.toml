@@ -1,0 +1,7 @@
+id = "ledger-import"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-1b0b1dbfa2b75b93df1590a5f8427673"
+ai_assisted = true

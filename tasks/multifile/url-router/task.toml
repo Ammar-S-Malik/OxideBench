@@ -1,0 +1,7 @@
+id = "url-router"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "hard"
+canary = "OXIDEBENCH-CANARY-f9a97d4d3642d61489b86a3e86d96b7a"
+ai_assisted = true

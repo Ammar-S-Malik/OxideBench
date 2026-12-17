@@ -1,0 +1,7 @@
+id = "disjoint-mut"
+category = "drift"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-982cb68a5496c165c0cda86c5ca5b352"
+ai_assisted = true
