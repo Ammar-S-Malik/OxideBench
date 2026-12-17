@@ -1,0 +1,7 @@
+id = "config-lifetimes"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "easy"
+canary = "OXIDEBENCH-CANARY-a8fab282c39cbd5a4a770857fa2b4519"
+ai_assisted = true

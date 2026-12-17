@@ -1,0 +1,7 @@
+id = "csv-stats"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-b0a52f612e91bf74280c9def44a27982"
+ai_assisted = true

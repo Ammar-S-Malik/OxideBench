@@ -1,0 +1,7 @@
+id = "graph-borrows"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-1f5a2c3e24524386e1b1db6ade10af80"
+ai_assisted = true

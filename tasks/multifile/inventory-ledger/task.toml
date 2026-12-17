@@ -1,0 +1,7 @@
+id = "inventory-ledger"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-010128a099290d19e13cd16e1ddcb526"
+ai_assisted = true

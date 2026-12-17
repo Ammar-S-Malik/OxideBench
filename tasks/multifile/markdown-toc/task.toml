@@ -1,0 +1,7 @@
+id = "markdown-toc"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-d0420931d46e8d011a854641786ea52c"
+ai_assisted = true

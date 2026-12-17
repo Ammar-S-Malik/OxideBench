@@ -1,0 +1,7 @@
+id = "rate-limiter"
+category = "multifile"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-d64e3241b5460296b3b594684420d9cf"
+ai_assisted = true

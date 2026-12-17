@@ -1,0 +1,7 @@
+id = "dyn-shapes"
+category = "repair"
+date = "2026-12-17"
+source = "original"
+difficulty = "medium"
+canary = "OXIDEBENCH-CANARY-f280018f557bf9587968b5f49e6139f1"
+ai_assisted = true
